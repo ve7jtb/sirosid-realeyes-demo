@@ -125,3 +125,33 @@ The 0.1.1 manifest update was applied in Chrome's IWA developer tool. The user c
 **Embedded full flow passed on 2026-11-30.** The embedded verifier's **Pseudonym + over 18 (zero-knowledge)** preset was copied into the same wallet input. The IWA generated and submitted the proof, and the verifier iframe reached `/vp/complete` with **Credential verified**, **ageOver: true**, and acceptance of issuer signature, holder binding, presentation, and issuer trust. The circuit identifier named Longfellow. Issuance and proof-response relay requests returned HTTP 200. The success page was left open inside the IWA. The preset cutoff limitation above still applies. No personal claim values, offer tokens, or pseudonyms are included in this report.
 
 Closing or reloading the wallet destroys the iframe's temporary browsing context. Keep it open while completing a face check and copying the generated offer. The existing face-derived wallet credential is preserved across the local manifest update.
+
+### Automatic handoff prototype — local IWA 0.1.2
+
+Source: [ve7jtb/sirosid-realeyes-demo](https://github.com/ve7jtb/sirosid-realeyes-demo), branch `codex/automatic-iwa-handoff`.
+
+Start the optional mode with:
+
+```sh
+IWA_AUTOMATIC_HANDOFF=1 npm run local
+```
+
+Update the Local Test IWA through `chrome://iwa-dev/`, closing its window to finish the update, then reopen it. Version 0.1.2 adds `controlled-frame: ["self"]` to its manifest. This permission was explicitly approved for this Mac test. The signed 0.1.0 bundle is unchanged. Running without the environment variable serves the previous manual UI; removing the installed permission also requires a manifest update.
+
+`controlled-flows.js` uses Chrome Controlled Frames to embed the two hosted services. Its isolated-world script reads only the rendered offer QR and verification request link. The QR is decoded locally with the bundled jsQR. It does not intercept camera data, clipboard contents, SDK state, cookies, or network response bodies. No upstream backend changes are needed.
+
+**Face check and prove over 18** starts a fresh storage namespace, preserving earlier credentials. After the user completes the face check, the wallet imports that offer, opens the verifier, selects its own **Pseudonym + over 18** preset, generates the request, and submits the proof automatically. **Prove over 18 with stored credential** tests just the automatic proof leg. The result is confirmed against the embedded verifier's completion page, including `ageOver: true`.
+
+The bridge restricts offer URLs to the exact issuer and request URLs/client IDs to the exact verifier. It validates the expected preset shape, rejects extra URL parameters, serializes wallet operations, and never automatically retries an already-attempted offer/request after an ambiguous failure. Polling stops after 15 minutes or a failure. **Stop automatic handoff** stops future steps; an in-flight wallet operation may already have reached the server. The bridge depends on the hosted UI structure and stops if that structure no longer matches. The age-cutoff limitation described above still applies.
+
+**Verified on 2026-11-30:** Chrome installed local version 0.1.2. Clicking the stored-credential button automatically created the over-18 request and submitted a proof; the embedded verifier displayed **Credential verified** and **ageOver: true**. No copy/paste or manual preset selection was used. A fresh camera check is still needed to validate the automatic offer-import leg end to end.
+
+Checks passed:
+
+```sh
+node --test scripts/handoff-policy.test.mjs backend/iwa-cors.test.mjs
+node --disallow-code-generation-from-strings scripts/test-engine-csp.mjs
+node scripts/test-local-proxy.mjs
+```
+
+Reference: [Chrome Controlled Frame API](https://developer.chrome.com/docs/iwa/controlled-frame).
