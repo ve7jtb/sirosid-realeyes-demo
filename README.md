@@ -2,7 +2,13 @@
 
 Packaged from the public assets served by https://sirosid-realeyes-mini-wallet.fly.dev/ on 2026-11-30. The linked source repository was unavailable through the GitHub connection. `upstream/` preserves the downloaded modules; `scripts/build.mjs` applies the IWA adaptations into `app/`.
 
-## Installed and tested
+## Current status and backend handoff
+
+The signed **0.2.2** IWA has passed the real face check, automatic credential import, and automatic over-18 proof in Chrome, using the Mac relay. For the exact server changes and client migration needed to remove that relay, see **[Backend CORS changes for the signed IWA](docs/backend-cors-for-signed-iwa.md)**, with ready-to-integrate middleware in [backend/iwa-cors.mjs](backend/iwa-cors.mjs). No remote backend change has been deployed.
+
+The sections below record the successive prototype versions and their results.
+
+## Initial 0.1.0 installation and tests
 
 Installed version **0.1.0** in stock **Google Chrome 158.0.8127.37 on macOS**, using `chrome://iwa-dev/` after the user enabled the IWA and IWA developer-mode flags and relaunched Chrome.
 
@@ -125,3 +131,60 @@ The 0.1.1 manifest update was applied in Chrome's IWA developer tool. The user c
 **Embedded full flow passed on 2026-11-30.** The embedded verifier's **Pseudonym + over 18 (zero-knowledge)** preset was copied into the same wallet input. The IWA generated and submitted the proof, and the verifier iframe reached `/vp/complete` with **Credential verified**, **ageOver: true**, and acceptance of issuer signature, holder binding, presentation, and issuer trust. The circuit identifier named Longfellow. Issuance and proof-response relay requests returned HTTP 200. The success page was left open inside the IWA. The preset cutoff limitation above still applies. No personal claim values, offer tokens, or pseudonyms are included in this report.
 
 Closing or reloading the wallet destroys the iframe's temporary browsing context. Keep it open while completing a face check and copying the generated offer. The existing face-derived wallet credential is preserved across the local manifest update.
+
+### Automatic handoff prototype — local IWA 0.1.2
+
+Source: [ve7jtb/sirosid-realeyes-demo](https://github.com/ve7jtb/sirosid-realeyes-demo), branch `codex/automatic-iwa-handoff`.
+
+Start the optional mode with:
+
+```sh
+IWA_AUTOMATIC_HANDOFF=1 npm run local
+```
+
+Update the Local Test IWA through `chrome://iwa-dev/`, closing its window to finish the update, then reopen it. Version 0.1.2 adds `controlled-frame: ["self"]` to its manifest. This permission was explicitly approved for this Mac test. The signed 0.1.0 bundle is unchanged. Running without the environment variable serves the previous manual UI; removing the installed permission also requires a manifest update.
+
+`controlled-flows.js` uses Chrome Controlled Frames to embed the two hosted services. Its isolated-world script reads only the rendered offer QR and verification request link. The QR is decoded locally with the bundled jsQR. It does not intercept camera data, clipboard contents, SDK state, cookies, or network response bodies. No upstream backend changes are needed.
+
+**Face check and prove over 18** starts a fresh storage namespace, preserving earlier credentials. After the user completes the face check, the wallet imports that offer, opens the verifier, selects its own **Pseudonym + over 18** preset, generates the request, and submits the proof automatically. **Prove over 18 with stored credential** tests just the automatic proof leg. The result is confirmed against the embedded verifier's completion page, including `ageOver: true`.
+
+The bridge restricts offer URLs to the exact issuer and request URLs/client IDs to the exact verifier. It validates the expected preset shape, rejects extra URL parameters, serializes wallet operations, and never automatically retries an already-attempted offer/request after an ambiguous failure. Polling stops after 15 minutes or a failure. **Stop automatic handoff** stops future steps; an in-flight wallet operation may already have reached the server. The bridge depends on the hosted UI structure and stops if that structure no longer matches. The age-cutoff limitation described above still applies.
+
+**Verified on 2026-11-30:** Chrome installed local version 0.1.2. Clicking the stored-credential button automatically created the over-18 request and submitted a proof; the embedded verifier displayed **Credential verified** and **ageOver: true**. No copy/paste or manual preset selection was used. The subsequent fresh face check also passed end to end: after the user completed the camera step, the IWA automatically decoded and imported its offer, created and submitted the over-18 proof, and displayed **Verified — over 18. Credential import and proof completed automatically in this app.** The embedded verifier independently displayed **Credential verified**, **ageOver: true**, and acceptance of issuer signature, holder binding, presentation, and issuer trust. The fresh namespace had been confirmed empty before this face check. No copy/paste or manual request handoff was used.
+
+Checks passed:
+
+```sh
+node --test scripts/handoff-policy.test.mjs backend/iwa-cors.test.mjs
+node --disallow-code-generation-from-strings scripts/test-engine-csp.mjs
+node scripts/test-local-proxy.mjs
+```
+
+Reference: [Chrome Controlled Frame API](https://developer.chrome.com/docs/iwa/controlled-frame).
+
+### Signed automatic-flow bundle — 0.2.1
+
+Build with Node 24 or later:
+
+```sh
+npm run build:signed-auto
+npm run signed-relay
+```
+
+Install/update `build/siros-mini-wallet.swbn` in Chrome's IWA developer tool. The original signing key and app identity are retained. The generated signed assets live in ignored `build/signed-app/`, leaving the development-proxy assets unchanged.
+
+The signed app uses a bundled Direct Sockets adapter to reach a loopback-only TCP relay at `127.0.0.1:4319`. Chrome 158 requires `direct-sockets` and `loopback-network` manifest policies plus its device-services permission prompt. The older `direct-sockets-private` policy did not enable access in Chrome 158; version 0.2.1 corrects that. No browser flags, certificate exceptions, or CORS changes are needed for this transport. Controlled Frames remain limited by the integration code to the hosted demo and verifier.
+
+The relay forwards only approved wallet API routes to the fixed HTTPS backend, validates TLS, refuses redirects, and bounds request/response sizes and connection lifetime. The signed build contains a local relay pairing token generated in ignored `private/signed-relay-token`; the relay checks it using constant-time comparison. Raw TCP does not carry a browser Origin, so this token is the authentication boundary. **This bundle is a locally paired test artifact: do not publish it with its token.** Signing keys, pairing tokens, and generated bundles remain outside Git. A distributable build needs a per-install pairing design or backend CORS support.
+
+Verified in Chrome on this Mac: the signed 0.2.1 update installed under the original bundle identity; secure-context, cross-origin isolation, storage, wallet/prover WASM, circuit pin, QR decoder, and live issuer metadata through the TCP relay all passed. The signed app has separate storage from the development app. A new face check is needed to test issuance and automatic proof in the signed app; the earlier full automatic success was in the development-proxy app.
+
+Relay regression check (while the signed relay is running):
+
+```sh
+node scripts/test-signed-relay.mjs
+```
+
+It verifies rejection of bad authentication, foreign/unapproved routes, unsupported methods, invalid body bytes, and successful fragmented-request handling with live issuer metadata.
+
+**Camera correction — signed 0.2.2:** the signed 0.2.1 manifest inadvertently allowed camera only for `self`, unlike the working development manifest. Version 0.2.2 also allows the exact Realeyes demo origin, `https://sirosid-realeyes-demo-web.fly.dev`. Chrome installed this update under the same signed identity. The user completed the camera check after this correction. The signed 0.2.2 IWA automatically imported the newly issued credential and submitted the over-18 proof. Its status displayed **Verified — over 18. Credential import and proof completed automatically in this app.** The embedded verifier at `/vp/complete` independently displayed **Credential verified**, **ageOver: true**, and acceptance of issuer signature, holder binding, presentation, and issuer trust. This confirms the full automatic flow in the signed app under its original signed origin, using the authenticated loopback relay. No copy/paste was used. Verified on 2026-11-30; no personal claim values or pseudonyms are recorded here.

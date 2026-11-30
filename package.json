@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "local": "node scripts/local-proxy.mjs"
+    "local": "node scripts/local-proxy.mjs",
+    "build:signed-auto": "node scripts/build.mjs --automatic",
+    "signed-relay": "node scripts/signed-relay.mjs"
   },
   "devDependencies": {
     "wbn": "0.0.10",

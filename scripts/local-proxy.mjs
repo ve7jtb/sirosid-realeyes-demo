@@ -9,6 +9,7 @@ import { WebSocketServer } from 'ws';
 const root = fileURLToPath(new URL('../app/', import.meta.url));
 const upstream = 'https://sirosid-realeyes-mini-wallet.fly.dev';
 const port = 4318;
+const automaticHandoff = process.env.IWA_AUTOMATIC_HANDOFF === '1';
 const token = crypto.randomBytes(32).toString('hex');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.zst': 'application/octet-stream' };
 const iwaOrigin = 'isolated-app://o75zfqwrliawaqyypav6pcfmpdofww6aa5gwb3wcxfpuvzyi7dzqaaac';
@@ -57,13 +58,15 @@ export const server = http.createServer(async (req, res) => {
     const pathname = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
     const filename = path.resolve(root, '.' + pathname);
     if (!filename.startsWith(root) || pathname.includes('\\')) { res.writeHead(403).end(); return; }
-    let data = await fs.readFile(pathname === '/embedded-flows.js' ? new URL('./embedded-flows.js', import.meta.url) : filename);
+    const bridgeFiles = ['/embedded-flows.js', '/controlled-flows.js', '/handoff-policy.mjs'];
+    let data = await fs.readFile(bridgeFiles.includes(pathname) ? new URL('.' + pathname, import.meta.url) : filename);
     if (pathname === '/client.js') {
       let source = data.toString().replace('const API_BASE = "https://sirosid-realeyes-mini-wallet.fly.dev";', 'const API_BASE = "";');
       // Keep genuine face-check credentials separate from synthetic demos.
       source = source.replace('new LocalStorageWalletStorage("realeyes-example")', 'new LocalStorageWalletStorage("realeyes-embedded-face-check")');
+      if (automaticHandoff) source = source.replace('new LocalStorageWalletStorage("realeyes-embedded-face-check")', 'new LocalStorageWalletStorage(sessionStorage.getItem("siros-active-wallet") || "realeyes-embedded-face-check")');
       source = source.replace(/\bfetch\(/g, 'localFetch(');
-      source += '\nexport { routeUri };\n';
+      source += '\nexport { routeUri, receiveLeg, presentScanned };\n';
       data = Buffer.from(fetchShim + source);
     } else if (pathname === '/diagnostics.js') {
       let source = data.toString().replace(upstream + '/api/', '/api/').replace(/\bfetch\(/g, 'localFetch(');
@@ -72,11 +75,16 @@ export const server = http.createServer(async (req, res) => {
       const manifest = JSON.parse(data);
       manifest.name = 'SIROS Mini-wallet Local Test'; manifest.short_name = 'SIROS Local';
       manifest.version = '0.1.1';
+      if (automaticHandoff) {
+        manifest.version = '0.1.2';
+        manifest.permissions_policy['controlled-frame'] = ['self'];
+      }
       manifest.permissions_policy.camera = ['self', 'https://sirosid-realeyes-demo-web.fly.dev'];
       manifest.permissions_policy['clipboard-write'] = ['self', 'https://sirosid-realeyes-demo-web.fly.dev', 'https://sirosid-realeyes-siros-verifier.fly.dev'];
       data = Buffer.from(JSON.stringify(manifest));
     } else if (pathname === '/index.html') {
-      data = Buffer.from(data.toString().replace('IWA demo ·', 'Real face-check wallet ·') + '\n<script type="module" src="/embedded-flows.js"></script>\n');
+      const flowScript = automaticHandoff ? 'controlled-flows.js' : 'embedded-flows.js';
+      data = Buffer.from(data.toString().replace('IWA demo ·', 'Real face-check wallet ·') + `\n<script type="module" src="/${flowScript}"></script>\n`);
     }
     res.writeHead(200, {
       'Content-Type': types[path.extname(filename)] ?? 'application/octet-stream',
