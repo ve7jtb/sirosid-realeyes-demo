@@ -10,7 +10,7 @@ Download the signed `.swbn` and SHA-256 checksum from [GitHub Releases](https://
 
 1. Clone this repository, use Node 24+, and run `npm ci`.
 2. Run `npm run signed-relay` and keep that terminal running. It listens only on `127.0.0.1:4319` and creates a local secret in ignored `private/signed-relay-token`.
-3. Install the downloaded bundle through Chrome's `chrome://iwa-dev/` (IWA and IWA developer-mode support must be enabled). Allow the app's requested device-services access for the local relay.
+3. Install the downloaded bundle through Chrome's `chrome://iwa-dev/` (IWA and IWA developer-mode support must be enabled). For Chrome 150 on ChromeOS, use the 0.2.5 compatibility bundle and `chrome://web-app-internals/` as described below. Allow the app's requested device-services access for the local relay.
 4. In another terminal in the checkout, run `cat private/signed-relay-token`. Enter that code into the IWA's pairing prompt when **Check installation** or the first credential request connects to the relay. Treat it as a local secret; do not post it to GitHub. It is kept in the app's session storage and may need re-entry after closing the app.
 5. Run **Check installation**, then **Face check and prove over 18**. Complete the camera step; import and proof follow automatically. The external-wallet Save action is still incomplete and does not encrypt credentials.
 
@@ -34,6 +34,18 @@ A separate Chrome verifier can now launch the signed IWA with its presentation r
 On 2026-11-30, a follow-up test downloaded the public 0.2.4 bundle from GitHub and verified it against `SHA256SUMS`. It matched the previously installed/tested bundle. Chrome declined reinstalling the same version (“Installed app is already on version 0.2.4”), so the test continued with that existing installation and its stored face-check credential.
 
 From a fresh separate Chrome verifier page, **Pseudonym + over 18 (zero-knowledge) → haip → Direct link** opened the signed IWA. Clicking **Present to SIROS verifier** submitted the proof, and the original Chrome tab reached `/vp/complete` with **Credential verified**, **ageOver: true**, and acceptance of issuer signature, holder binding, presentation, and issuer trust. No camera, presentation-request copy/paste, or new pairing prompt was needed in this session. The authenticated local relay remained required; a new app session may still require pairing. This was a presentation retest, not a fresh face-check or clean-install test. The dedicated `web+siroswallet` variant remains parser-tested only.
+
+## Chromebook validation — signed 0.2.5 (Chrome 150)
+
+On **2026-11-30**, the [0.2.5 Chrome 150 compatibility prerelease](https://github.com/ve7jtb/sirosid-realeyes-demo/releases/tag/v0.2.5-chrome150-test) passed end to end on a Chromebook running **Chrome 150.0.7871.289 LTS**:
+
+- Updated the signed IWA through `chrome://web-app-internals/`, retaining its signing identity.
+- Ran the authenticated local relay in the Chromebook's Linux environment at `127.0.0.1:4319`, paired the wallet, and allowed the requested device-services access. All installation diagnostics passed, including issuer metadata through the relay.
+- Completed a real Realeyes face check inside the IWA. The credential imported automatically and the embedded over-18 proof succeeded.
+- From a fresh **separate Chrome verifier**, selected **Pseudonym + over 18 (zero-knowledge) → haip → Direct link**. The link opened the IWA; **Present to SIROS verifier** submitted the stored credential's proof without a camera or presentation-request copy/paste.
+- Both the embedded and separate verifier displayed **Credential verified**, **ageOver: true**, and acceptance of issuer signature, holder binding, presentation, and issuer trust. The separate tab reached `/vp/complete`.
+
+The compatibility bundle uses Chrome 150's legacy `direct-sockets-private` permission instead of the newer `loopback-network` policy used by 0.2.4. It remains a prerelease for this older Chrome version, not a replacement for the Chrome 158/macOS build. Linux-to-ChromeOS relay connectivity is confirmed on this tested Chromebook; other devices and administrator policies may differ. Keep Linux and the relay running. See the [ChromeOS installation steps and relay caveats](docs/siros-handoff-guide.md#chromeos-installation--verified-on-chrome-150).
 
 ## Current status and backend handoff
 
