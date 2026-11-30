@@ -2,6 +2,18 @@
 
 Packaged from the public assets served by https://sirosid-realeyes-mini-wallet.fly.dev/ on 2026-11-30. The linked source repository was unavailable through the GitHub connection. `upstream/` preserves the downloaded modules; `scripts/build.mjs` applies the IWA adaptations into `app/`.
 
+## Download and test
+
+Download the signed `.swbn` and SHA-256 checksum from [GitHub Releases](https://github.com/ve7jtb/sirosid-realeyes-demo/releases). Public version **0.2.3** contains no relay pairing secret; each tester pairs it with their own local relay.
+
+1. Clone this repository, use Node 24+, and run `npm ci`.
+2. Run `npm run signed-relay` and keep that terminal running. It listens only on `127.0.0.1:4319` and creates a local secret in ignored `private/signed-relay-token`.
+3. Install the downloaded bundle through Chrome's `chrome://iwa-dev/` (IWA and IWA developer-mode support must be enabled). Allow the app's requested device-services access for the local relay.
+4. In another terminal in the checkout, run `cat private/signed-relay-token`. Enter that code into the IWA's pairing prompt when **Check installation** or the first credential request connects to the relay. Treat it as a local secret; do not post it to GitHub. It is kept in the app's session storage and may need re-entry after closing the app.
+5. Run **Check installation**, then **Face check and prove over 18**. Complete the camera step; import and proof follow automatically. The external-wallet Save action is still incomplete and does not encrypt credentials.
+
+The full real flow passed in signed 0.2.2. Version 0.2.3 changes pairing to runtime entry; its automated pairing tests pass, but this release has not had a fresh browser end-to-end test. The private signing key remains with the maintainer; building from a fresh checkout generates a different app identity. Download the release to use the documented signed origin.
+
 ## Current status and backend handoff
 
 The signed **0.2.2** IWA has passed the real face check, automatic credential import, and automatic over-18 proof in Chrome, using the Mac relay. For the exact server changes and client migration needed to remove that relay, see **[Backend CORS changes for the signed IWA](docs/backend-cors-for-signed-iwa.md)**, with ready-to-integrate middleware in [backend/iwa-cors.mjs](backend/iwa-cors.mjs). No remote backend change has been deployed.
@@ -175,7 +187,7 @@ Install/update `build/siros-mini-wallet.swbn` in Chrome's IWA developer tool. Th
 
 The signed app uses a bundled Direct Sockets adapter to reach a loopback-only TCP relay at `127.0.0.1:4319`. Chrome 158 requires `direct-sockets` and `loopback-network` manifest policies plus its device-services permission prompt. The older `direct-sockets-private` policy did not enable access in Chrome 158; version 0.2.1 corrects that. No browser flags, certificate exceptions, or CORS changes are needed for this transport. Controlled Frames remain limited by the integration code to the hosted demo and verifier.
 
-The relay forwards only approved wallet API routes to the fixed HTTPS backend, validates TLS, refuses redirects, and bounds request/response sizes and connection lifetime. The signed build contains a local relay pairing token generated in ignored `private/signed-relay-token`; the relay checks it using constant-time comparison. Raw TCP does not carry a browser Origin, so this token is the authentication boundary. **This bundle is a locally paired test artifact: do not publish it with its token.** Signing keys, pairing tokens, and generated bundles remain outside Git. A distributable build needs a per-install pairing design or backend CORS support.
+The relay forwards only approved wallet API routes to the fixed HTTPS backend, validates TLS, refuses redirects, and bounds request/response sizes and connection lifetime. The historical signed 0.2.1/0.2.2 builds contain a local relay pairing token generated in ignored `private/signed-relay-token`; the relay checks it using constant-time comparison. Raw TCP does not carry a browser Origin, so this token is the authentication boundary. **This bundle is a locally paired test artifact: do not publish it with its token.** Signing keys, pairing tokens, and generated bundles remain outside Git. Public 0.2.3 instead asks for the local relay token at runtime, as described above. Older paired bundles are not published. Backend CORS would remove the need for this relay entirely.
 
 Verified in Chrome on this Mac: the signed 0.2.1 update installed under the original bundle identity; secure-context, cross-origin isolation, storage, wallet/prover WASM, circuit pin, QR decoder, and live issuer metadata through the TCP relay all passed. The signed app has separate storage from the development app. A new face check is needed to test issuance and automatic proof in the signed app; the earlier full automatic success was in the development-proxy app.
 

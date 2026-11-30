@@ -12,7 +12,7 @@ if (!fs.existsSync('private/iwa-key.pem')) {
   fs.writeFileSync('private/iwa-key.pem', crypto.generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600, flag: 'wx' });
 }
 const automatic = process.argv.includes('--automatic');
-const version = automatic ? '0.2.2' : '0.1.0';
+const version = automatic ? '0.2.3' : '0.1.0';
 const output = automatic ? 'build/signed-app' : 'app';
 if (automatic) fs.rmSync(output, { recursive: true, force: true });
 const key = crypto.createPrivateKey(fs.readFileSync('private/iwa-key.pem'));
@@ -57,9 +57,6 @@ fs.writeFileSync(output + '/icon.svg', '<svg xmlns="http://www.w3.org/2000/svg" 
 for (const file of ['diagnostics.html', 'diagnostics.js']) fs.copyFileSync('scripts/' + file, output + '/' + file);
 let csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://sirosid-realeyes-mini-wallet.fly.dev https://sirosid-realeyes-siros-issuer.fly.dev https://sirosid-realeyes-siros-verifier.fly.dev; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-src 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'";
 if (automatic) {
-  const { relayToken } = await import('./signed-relay-secret.mjs');
-  const token = relayToken();
-  fs.writeFileSync(output + '/relay-config.js', 'export const token = ' + JSON.stringify(token) + ';\n');
   for (const file of ['controlled-flows.js', 'handoff-policy.mjs', 'signed-fetch.js']) fs.copyFileSync('scripts/' + file, output + '/' + file);
   let source = fs.readFileSync(output + '/client.js', 'utf8');
   source = source.replace('const API_BASE = "https://sirosid-realeyes-mini-wallet.fly.dev";', 'const API_BASE = "";')
