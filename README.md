@@ -155,3 +155,28 @@ node scripts/test-local-proxy.mjs
 ```
 
 Reference: [Chrome Controlled Frame API](https://developer.chrome.com/docs/iwa/controlled-frame).
+
+### Signed automatic-flow bundle — 0.2.1
+
+Build with Node 24 or later:
+
+```sh
+npm run build:signed-auto
+npm run signed-relay
+```
+
+Install/update `build/siros-mini-wallet.swbn` in Chrome's IWA developer tool. The original signing key and app identity are retained. The generated signed assets live in ignored `build/signed-app/`, leaving the development-proxy assets unchanged.
+
+The signed app uses a bundled Direct Sockets adapter to reach a loopback-only TCP relay at `127.0.0.1:4319`. Chrome 158 requires `direct-sockets` and `loopback-network` manifest policies plus its device-services permission prompt. The older `direct-sockets-private` policy did not enable access in Chrome 158; version 0.2.1 corrects that. No browser flags, certificate exceptions, or CORS changes are needed for this transport. Controlled Frames remain limited by the integration code to the hosted demo and verifier.
+
+The relay forwards only approved wallet API routes to the fixed HTTPS backend, validates TLS, refuses redirects, and bounds request/response sizes and connection lifetime. The signed build contains a local relay pairing token generated in ignored `private/signed-relay-token`; the relay checks it using constant-time comparison. Raw TCP does not carry a browser Origin, so this token is the authentication boundary. **This bundle is a locally paired test artifact: do not publish it with its token.** Signing keys, pairing tokens, and generated bundles remain outside Git. A distributable build needs a per-install pairing design or backend CORS support.
+
+Verified in Chrome on this Mac: the signed 0.2.1 update installed under the original bundle identity; secure-context, cross-origin isolation, storage, wallet/prover WASM, circuit pin, QR decoder, and live issuer metadata through the TCP relay all passed. The signed app has separate storage from the development app. A new face check is needed to test issuance and automatic proof in the signed app; the earlier full automatic success was in the development-proxy app.
+
+Relay regression check (while the signed relay is running):
+
+```sh
+node scripts/test-signed-relay.mjs
+```
+
+It verifies rejection of bad authentication, foreign/unapproved routes, unsupported methods, invalid body bytes, and successful fragmented-request handling with live issuer metadata.
