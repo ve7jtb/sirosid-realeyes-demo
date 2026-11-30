@@ -12,7 +12,7 @@ if (!fs.existsSync('private/iwa-key.pem')) {
   fs.writeFileSync('private/iwa-key.pem', crypto.generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600, flag: 'wx' });
 }
 const automatic = process.argv.includes('--automatic');
-const version = automatic ? '0.2.1' : '0.1.0';
+const version = automatic ? '0.2.2' : '0.1.0';
 const output = automatic ? 'build/signed-app' : 'app';
 if (automatic) fs.rmSync(output, { recursive: true, force: true });
 const key = crypto.createPrivateKey(fs.readFileSync('private/iwa-key.pem'));
@@ -71,7 +71,7 @@ if (automatic) {
   fs.appendFileSync(output + '/index.html', '\n<script type="module" src="/controlled-flows.js"></script>\n');
   const manifestPath = output + '/.well-known/manifest.webmanifest';
   const manifest = JSON.parse(fs.readFileSync(manifestPath));
-  Object.assign(manifest.permissions_policy, { 'controlled-frame': ['self'], 'direct-sockets': ['self'], 'loopback-network': ['self'] });
+  Object.assign(manifest.permissions_policy, { camera: ['self', 'https://sirosid-realeyes-demo-web.fly.dev'], 'controlled-frame': ['self'], 'direct-sockets': ['self'], 'loopback-network': ['self'] });
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-src https://sirosid-realeyes-demo-web.fly.dev https://sirosid-realeyes-siros-verifier.fly.dev; frame-ancestors 'none'; require-trusted-types-for 'script'";
 }

@@ -180,3 +180,5 @@ node scripts/test-signed-relay.mjs
 ```
 
 It verifies rejection of bad authentication, foreign/unapproved routes, unsupported methods, invalid body bytes, and successful fragmented-request handling with live issuer metadata.
+
+**Camera correction — signed 0.2.2:** the signed 0.2.1 manifest inadvertently allowed camera only for `self`, unlike the working development manifest. Version 0.2.2 also allows the exact Realeyes demo origin, `https://sirosid-realeyes-demo-web.fly.dev`. Chrome installed this update under the same signed identity. The face-check page is reopened for the user to retry; successful camera capture and the full signed flow still need confirmation.
