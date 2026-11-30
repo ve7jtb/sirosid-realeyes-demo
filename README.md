@@ -2,7 +2,13 @@
 
 Packaged from the public assets served by https://sirosid-realeyes-mini-wallet.fly.dev/ on 2026-11-30. The linked source repository was unavailable through the GitHub connection. `upstream/` preserves the downloaded modules; `scripts/build.mjs` applies the IWA adaptations into `app/`.
 
-## Installed and tested
+## Current status and backend handoff
+
+The signed **0.2.2** IWA has passed the real face check, automatic credential import, and automatic over-18 proof in Chrome, using the Mac relay. For the exact server changes and client migration needed to remove that relay, see **[Backend CORS changes for the signed IWA](docs/backend-cors-for-signed-iwa.md)**, with ready-to-integrate middleware in [backend/iwa-cors.mjs](backend/iwa-cors.mjs). No remote backend change has been deployed.
+
+The sections below record the successive prototype versions and their results.
+
+## Initial 0.1.0 installation and tests
 
 Installed version **0.1.0** in stock **Google Chrome 158.0.8127.37 on macOS**, using `chrome://iwa-dev/` after the user enabled the IWA and IWA developer-mode flags and relaunched Chrome.
 
