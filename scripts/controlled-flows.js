@@ -29,6 +29,7 @@ const start = button('Face check and prove over 18', () => {
   // A fresh namespace ensures the resulting proof uses THIS face check.
   // Existing credentials are preserved. The pending marker is consumed once.
   sessionStorage.setItem('siros-active-wallet', 'realeyes-auto-' + crypto.randomUUID());
+  localStorage.setItem('siros-active-wallet', sessionStorage.getItem('siros-active-wallet'));
   sessionStorage.setItem('siros-start-face', '1');
   location.reload();
 });
