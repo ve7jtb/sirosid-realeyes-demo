@@ -45,6 +45,21 @@ The follow-up test verified the public download's checksum and confirmed it matc
 
 See the [protocol-handler walkthrough](protocol-handler-handoff.md) for integration snippets, including an “Open in SIROS Mini-wallet” link. The live browser test used HAIP; the dedicated `web+siroswallet` scheme is parser-tested only.
 
+## ChromeOS installation — not yet tested
+
+ChromeOS supports signed IWAs, so the same published 0.2.4 `.swbn` is the candidate bundle for Chromebook testing. **This wallet's installation, camera flow, protocol handoff, and relay connection have not been validated on ChromeOS.** See [Google's IWA developer-mode installation guide](https://chromeos.dev/en/tutorials/getting-started-with-isolated-web-apps/1).
+
+1. Use an up-to-date ChromeOS version. Enable the **Linux development environment** in ChromeOS settings and open its Terminal. On a managed Chromebook, administrator policy may restrict Linux or IWA development installation.
+2. Download the release bundle and `SHA256SUMS`. Make them available to Linux (for example, copy them into **Linux files** in the Files app), then run `sha256sum -c SHA256SUMS` in that directory.
+3. Install Git and Node 24+ in the Linux environment, then run the clone, `npm ci`, and `npm run signed-relay` commands from the getting-started section above. Keep the relay terminal running.
+4. In the main ChromeOS browser, enable the IWA developer-mode flag at `chrome://flags/#enable-isolated-web-app-dev-mode` and the **Isolated Web Apps** flag if available and needed, then relaunch. This is Chrome's IWA development setting; it does **not** require switching the Chromebook itself into OS Developer Mode.
+5. Open `chrome://iwa-dev/` and install the downloaded signed bundle. On versions using the older interface, look for **Install IWA from Signed Web Bundle** in `chrome://web-app-internals/`, as described in Google's guide.
+6. Allow the wallet's requested device-services access, retrieve your local token with `cat private/signed-relay-token` in the Linux checkout, and pair when prompted. Run **Check installation** before attempting the face-check or separate-verifier flows above.
+
+**Relay caveat:** ChromeOS documents forwarding Linux development servers to the main browser's localhost, but this wallet uses a raw TCP Direct Socket to the fixed address `127.0.0.1:4319`. The documented web-server forwarding does not establish that this connection works unchanged across the ChromeOS/Linux boundary. Treat relay connectivity as an explicit test prerequisite, not a confirmed capability. See [ChromeOS local-server documentation](https://developers.google.com/chromeos/app-development/develop/web-environment).
+
+If the relay connection fails, record the installation diagnostic result before proceeding; pairing alone does not prove connectivity. We may need a ChromeOS-specific forwarding or client adjustment. Once backend CORS support and the direct-backend client update are available, the Linux environment and local relay would no longer be needed for this wallet.
+
 ## Backend changes to remove the relay
 
 The relay is currently needed because the backend APIs do not allow the signed IWA's origin. The backend needs CORS support for this exact origin:
