@@ -31,6 +31,12 @@ export function proofHandoff(value) {
   return url.href;
 }
 
+export function protocolRequest(value) {
+  if (typeof value !== 'string' || value.length > 8192) throw Error('Invalid protocol request');
+  if (!/^(haip|web\+siroswallet):\/\/cb\?/.test(value)) throw Error('Unsupported launch protocol');
+  return proofHandoff(value.replace(/^[^:]+:/, 'openid4vp:'));
+}
+
 // Mark before execution: a timed-out receive may already have spent its offer.
 // Never retry or submit a second presentation automatically after ambiguity.
 export function oncePerUri(action) {

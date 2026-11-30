@@ -25,6 +25,10 @@ On 2026-11-30, the signed 0.2.3 IWA successfully presented its stored face-check
 
 This confirms camera-QR presentation to an external verifier page, independently of the embedded automatic handoff. The test used the existing local relay and the SIROS verifier's unmodified age preset; it does not establish support for arbitrary verifier origins. The age-cutoff limitation documented below still applies. No request tokens, personal claim values, or pseudonyms are recorded here.
 
+## Camera-free launch links — signed test build 0.2.4
+
+A separate Chrome verifier can now launch the signed IWA with its presentation request. The **haip → Direct link** path passed end to end with **Credential verified** and **ageOver: true**. See [protocol-handler setup, test results, and the “Open in SIROS Mini-wallet” integration snippet](docs/protocol-handler-handoff.md). The public 0.2.3 release remains unchanged; protocol handling is in the 0.2.4 test build.
+
 ## Current status and backend handoff
 
 The public signed **0.2.3** IWA has passed the real face check, automatic credential import, and automatic over-18 proof in Chrome, using the Mac relay. For the exact server changes and client migration needed to remove that relay, see **[Backend CORS changes for the signed IWA](docs/backend-cors-for-signed-iwa.md)**, with ready-to-integrate middleware in [backend/iwa-cors.mjs](backend/iwa-cors.mjs). No remote backend change has been deployed.

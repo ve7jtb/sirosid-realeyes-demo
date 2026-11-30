@@ -12,7 +12,7 @@ if (!fs.existsSync('private/iwa-key.pem')) {
   fs.writeFileSync('private/iwa-key.pem', crypto.generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600, flag: 'wx' });
 }
 const automatic = process.argv.includes('--automatic');
-const version = automatic ? '0.2.3' : '0.1.0';
+const version = automatic ? '0.2.4' : '0.1.0';
 const output = automatic ? 'build/signed-app' : 'app';
 if (automatic) fs.rmSync(output, { recursive: true, force: true });
 const key = crypto.createPrivateKey(fs.readFileSync('private/iwa-key.pem'));
@@ -57,17 +57,19 @@ fs.writeFileSync(output + '/icon.svg', '<svg xmlns="http://www.w3.org/2000/svg" 
 for (const file of ['diagnostics.html', 'diagnostics.js']) fs.copyFileSync('scripts/' + file, output + '/' + file);
 let csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://sirosid-realeyes-mini-wallet.fly.dev https://sirosid-realeyes-siros-issuer.fly.dev https://sirosid-realeyes-siros-verifier.fly.dev; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-src 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'";
 if (automatic) {
-  for (const file of ['controlled-flows.js', 'handoff-policy.mjs', 'signed-fetch.js']) fs.copyFileSync('scripts/' + file, output + '/' + file);
+  for (const file of ['controlled-flows.js', 'handoff-policy.mjs', 'signed-fetch.js', 'wallet-namespace.mjs', 'protocol-handoff.js']) fs.copyFileSync('scripts/' + file, output + '/' + file);
   let source = fs.readFileSync(output + '/client.js', 'utf8');
   source = source.replace('const API_BASE = "https://sirosid-realeyes-mini-wallet.fly.dev";', 'const API_BASE = "";')
-    .replace('new LocalStorageWalletStorage("realeyes-example")', 'new LocalStorageWalletStorage(sessionStorage.getItem("siros-active-wallet") || "realeyes-signed-auto")')
+    .replace('new LocalStorageWalletStorage("realeyes-example")', 'new LocalStorageWalletStorage(activeWalletNamespace())')
     .replace(/\bfetch\(/g, 'localFetch(');
-  fs.writeFileSync(output + '/client.js', 'import { localFetch } from "/signed-fetch.js";\n' + source + '\nexport { receiveLeg, presentScanned };\n');
+  fs.writeFileSync(output + '/client.js', 'import { activeWalletNamespace } from "/wallet-namespace.mjs";\nimport { localFetch } from "/signed-fetch.js";\n' + source + '\nexport { receiveLeg, presentScanned };\n');
   let diagnostic = fs.readFileSync(output + '/diagnostics.js', 'utf8').replace('https://sirosid-realeyes-mini-wallet.fly.dev/api/', '/api/').replace(/\bfetch\(/g, 'localFetch(').replace('Issuer metadata API (CORS)', 'Issuer metadata through signed-app relay');
   fs.writeFileSync(output + '/diagnostics.js', 'import { localFetch } from "/signed-fetch.js";\n' + diagnostic);
-  fs.appendFileSync(output + '/index.html', '\n<script type="module" src="/controlled-flows.js"></script>\n');
+  fs.appendFileSync(output + '/index.html', '\n<script type="module" src="/controlled-flows.js"></script>\n<script type="module" src="/protocol-handoff.js"></script>\n');
   const manifestPath = output + '/.well-known/manifest.webmanifest';
   const manifest = JSON.parse(fs.readFileSync(manifestPath));
+  manifest.protocol_handlers = ['haip', 'web+siroswallet'].map(protocol => ({ protocol, url: '/?request=%s' }));
+  manifest.launch_handler = { client_mode: 'navigate-existing' };
   Object.assign(manifest.permissions_policy, { camera: ['self', 'https://sirosid-realeyes-demo-web.fly.dev'], 'controlled-frame': ['self'], 'direct-sockets': ['self'], 'loopback-network': ['self'] });
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-src https://sirosid-realeyes-demo-web.fly.dev https://sirosid-realeyes-siros-verifier.fly.dev; frame-ancestors 'none'; require-trusted-types-for 'script'";
