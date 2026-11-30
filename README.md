@@ -14,6 +14,17 @@ Download the signed `.swbn` and SHA-256 checksum from [GitHub Releases](https://
 
 The public **0.2.3** release passed a fresh end-to-end test in Chrome 158 on macOS on 2026-11-30. The actual GitHub download was checksum-verified and installed; runtime relay pairing and all installation checks passed, including a reload without another pairing prompt. After a fresh real face check, the credential imported and the over-18 proof submitted automatically. The embedded verifier displayed **Credential verified**, **ageOver: true**, and acceptance of issuer signature, holder binding, presentation, and issuer trust. No offer/request copy-and-paste was used. Automated pairing, handoff and CORS tests also pass. The private signing key remains with the maintainer; building from a fresh checkout generates a different app identity. Download the release to use the documented signed origin.
 
+## QR presentation to a separate verifier — verified in 0.2.3
+
+On 2026-11-30, the signed 0.2.3 IWA successfully presented its stored face-check credential to the SIROS verifier opened in a **separate Chrome tab**, using a QR request:
+
+1. Opened `https://sirosid-realeyes-siros-verifier.fly.dev/` in Chrome and selected **Pseudonym + over 18 (zero-knowledge)**, then **QR code**.
+2. Opened **Scan a QR code → Start camera** in the signed IWA. The user scanned the verifier's QR.
+3. The IWA reported **the proof submitted — the verdict shows on the demo screen**.
+4. The separate Chrome verifier reached `/vp/complete` and displayed **Credential verified**, **ageOver: true**, and acceptance of issuer signature, holder binding, presentation, and issuer trust.
+
+This confirms camera-QR presentation to an external verifier page, independently of the embedded automatic handoff. The test used the existing local relay and the SIROS verifier's unmodified age preset; it does not establish support for arbitrary verifier origins. The age-cutoff limitation documented below still applies. No request tokens, personal claim values, or pseudonyms are recorded here.
+
 ## Current status and backend handoff
 
 The public signed **0.2.3** IWA has passed the real face check, automatic credential import, and automatic over-18 proof in Chrome, using the Mac relay. For the exact server changes and client migration needed to remove that relay, see **[Backend CORS changes for the signed IWA](docs/backend-cors-for-signed-iwa.md)**, with ready-to-integrate middleware in [backend/iwa-cors.mjs](backend/iwa-cors.mjs). No remote backend change has been deployed.
