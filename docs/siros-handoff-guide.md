@@ -45,9 +45,9 @@ The follow-up test verified the public download's checksum and confirmed it matc
 
 See the [protocol-handler walkthrough](protocol-handler-handoff.md) for integration snippets, including an “Open in SIROS Mini-wallet” link. The live browser test used HAIP; the dedicated `web+siroswallet` scheme is parser-tested only.
 
-## ChromeOS installation — not yet tested
+## ChromeOS installation — partial validation
 
-ChromeOS supports signed IWAs, so the same published 0.2.4 `.swbn` is the candidate bundle for Chromebook testing. **This wallet's installation, camera flow, protocol handoff, and relay connection have not been validated on ChromeOS.** See [Google's IWA developer-mode installation guide](https://chromeos.dev/en/tutorials/getting-started-with-isolated-web-apps/1).
+ChromeOS supports signed IWAs, so the same published 0.2.4 `.swbn` is the candidate bundle for Chromebook testing. **Installation and HAIP launch have been tested on Chrome 150 LTS; relay access failed, and camera issuance and proof acceptance remain unvalidated.** See the compatibility-build findings below. See [Google's IWA developer-mode installation guide](https://chromeos.dev/en/tutorials/getting-started-with-isolated-web-apps/1).
 
 1. Use an up-to-date ChromeOS version. Enable the **Linux development environment** in ChromeOS settings and open its Terminal. On a managed Chromebook, administrator policy may restrict Linux or IWA development installation.
 2. Download the release bundle and `SHA256SUMS`. Make them available to Linux (for example, copy them into **Linux files** in the Files app), then run `sha256sum -c SHA256SUMS` in that directory.
@@ -59,6 +59,18 @@ ChromeOS supports signed IWAs, so the same published 0.2.4 `.swbn` is the candid
 **Relay caveat:** ChromeOS documents forwarding Linux development servers to the main browser's localhost, but this wallet uses a raw TCP Direct Socket to the fixed address `127.0.0.1:4319`. The documented web-server forwarding does not establish that this connection works unchanged across the ChromeOS/Linux boundary. Treat relay connectivity as an explicit test prerequisite, not a confirmed capability. See [ChromeOS local-server documentation](https://developers.google.com/chromeos/app-development/develop/web-environment).
 
 If the relay connection fails, record the installation diagnostic result before proceeding; pairing alone does not prove connectivity. We may need a ChromeOS-specific forwarding or client adjustment. Once backend CORS support and the direct-backend client update are available, the Linux environment and local relay would no longer be needed for this wallet.
+
+### Chrome 150 compatibility build — test pending
+
+The initial ChromeOS test on Chrome 150.0.7871.289 LTS installed and launched signed 0.2.4 successfully. Storage, wallet/prover WASM, circuit, and QR-decoder checks passed. A HAIP direct link from a separate Chrome verifier reached the IWA's request confirmation panel. The issuer-metadata relay check failed with **Access to local network is blocked**, so credential issuance and over-18 proof acceptance were not completed on ChromeOS.
+
+Chrome 150's Direct Sockets implementation requires the legacy `direct-sockets-private` permission. The ordinary 0.2.4 bundle uses the newer `loopback-network` permission. An explicit compatibility build uses the legacy permission and version **0.2.5**:
+
+```sh
+npm run build:signed-auto -- --chrome150
+```
+
+This preserves the signing identity when built with the maintainer's existing key. It is specifically for Chrome 150 testing, not a replacement for the newer-Chrome build. The broader legacy permission is declared only in this build; wallet code still connects exclusively to the authenticated relay at `127.0.0.1:4319`. Installation and end-to-end validation of this compatibility build are pending. The Linux forwarding behavior remains unverified until the relay diagnostic passes.
 
 ## Backend changes to remove the relay
 
