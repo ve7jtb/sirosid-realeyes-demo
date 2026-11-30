@@ -1,0 +1,17 @@
+{
+  "name": "siros-mini-wallet-iwa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "local": "node scripts/local-proxy.mjs"
+  },
+  "devDependencies": {
+    "wbn": "0.0.10",
+    "wbn-sign": "0.3.3"
+  },
+  "dependencies": {
+    "ws": "8.23.1"
+  }
+}

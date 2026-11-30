@@ -1,0 +1,116 @@
+[
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/",
+    "path": "index.html",
+    "bytes": 8440,
+    "sha256": "9af6359813e61e4325aa51ea95892802f6439af18ee15f7fd51f6f9f043c3727"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/client.js?v=p5",
+    "path": "client.js",
+    "bytes": 22802,
+    "sha256": "5bb51720924d5b3baa9ce658e39e78759fce52786f107ba9f2f1e2d45ef143d1"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/lib/index.js",
+    "path": "lib/index.js",
+    "bytes": 1281,
+    "sha256": "3bbe9884be9f5d164b12bf6788818655e3fb684fd1919e51d4dbdf69131d2226"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/engine2/engine_adapter_wasm.js",
+    "path": "engine2/engine_adapter_wasm.js",
+    "bytes": 29466,
+    "sha256": "293cffc8e1cc77e2a0c524ad230aed8d228986bcc65a6a780d3c7aea9c088948"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/engine2/engine_adapter_wasm_bg.wasm",
+    "path": "engine2/engine_adapter_wasm_bg.wasm",
+    "bytes": 2125557,
+    "sha256": "1c9e2f9e4a93080dfa06bb8368a0c4382c07b4b10e5f152cdd3192de8fef3993"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/presenter/siros_zkp_req_wasm.js",
+    "path": "presenter/siros_zkp_req_wasm.js",
+    "bytes": 30874,
+    "sha256": "a3b4be465ce21a89fbaf224242b14f37d8456bc7449822016b3cb6d69f8fd5c3"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/presenter/siros_zkp_req_wasm_bg.wasm",
+    "path": "presenter/siros_zkp_req_wasm_bg.wasm",
+    "bytes": 3125181,
+    "sha256": "2e412a3138d0294cd02e4fb917c9e7ad9168924d18028207f9e4d75163bbc642"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/circuits/mdoc-circuits.zst",
+    "path": "circuits/mdoc-circuits.zst",
+    "bytes": 395608,
+    "sha256": "6c4b96ed431ee547a3a2e5b62621943a9a0a44646267653bf2db0fcc269b5c3b"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/catalog/nym_auth.mdoc.json",
+    "path": "catalog/nym_auth.mdoc.json",
+    "bytes": 751,
+    "sha256": "7ece61c8543838841951d34d1e50d7e67660e51cc50bb26ccfe846c965e6bdd0"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/scan-modal.mjs",
+    "path": "scan-modal.mjs",
+    "bytes": 9838,
+    "sha256": "2504aa908789b216d7e2cf1a2c452bf2c5dc3ba1dc8fb24b2a2428ad7b598d20"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/adopt-modal.mjs",
+    "path": "adopt-modal.mjs",
+    "bytes": 6563,
+    "sha256": "ea4a7a893cf1368f50c7db7889967d9192b5dc2c81f2775a36b6a65c0a4ba262"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/lib/presenter.js",
+    "path": "lib/presenter.js",
+    "bytes": 21056,
+    "sha256": "72932195f1b93bbfa9559d188f3227876a055c344d9fa39f87049a4d271fe565"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/lib/wallet.js",
+    "path": "lib/wallet.js",
+    "bytes": 36432,
+    "sha256": "9a9d9dec74c14b8e3fc78ad7f68f0137b0a7c46f9bf4f30c8b8ee53d8329c2a9"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/lib/storage.js",
+    "path": "lib/storage.js",
+    "bytes": 2759,
+    "sha256": "e6e986f4e3f4c446011d326eab9b35a564bd51782346b30ac9da960a9577971e"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/lib/migration.js",
+    "path": "lib/migration.js",
+    "bytes": 1651,
+    "sha256": "b0e1a67ea0508189d12c4657b29764359dc7e56c93c189c8ac8bfcb20b2ab70b"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/lib/trust.js",
+    "path": "lib/trust.js",
+    "bytes": 3975,
+    "sha256": "baf84a13bf4fb0b9e01e9141004f8b050187595ce971e0f84acfda755385b550"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/lib/adopt.js",
+    "path": "lib/adopt.js",
+    "bytes": 12533,
+    "sha256": "4106a509fc0f10b6ba873fe608533dbec9bfc56d2cdfc347200834ab5afb9bcc"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/lib/offer.js",
+    "path": "lib/offer.js",
+    "bytes": 3531,
+    "sha256": "e72051dbdf1a3a4264402cf1ced5901e0add55fda09c0227e5f174ead920050b"
+  },
+  {
+    "url": "https://sirosid-realeyes-mini-wallet.fly.dev/lib/metadata.js",
+    "path": "lib/metadata.js",
+    "bytes": 10248,
+    "sha256": "ed06ad010a6145d3277a23097f73742e0a301d10da90c55043cb1ca17abf57ea"
+  }
+]

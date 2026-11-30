@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "SIROS Mini-wallet IWA",
+  "short_name": "SIROS Wallet",
+  "version": "0.1.0",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "permissions_policy": {
+    "camera": [
+      "self"
+    ],
+    "cross-origin-isolated": [
+      "self"
+    ]
+  }
+}

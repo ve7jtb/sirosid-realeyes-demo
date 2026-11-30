@@ -1,0 +1,127 @@
+# SIROS mini-wallet IWA prototype
+
+Packaged from the public assets served by https://sirosid-realeyes-mini-wallet.fly.dev/ on 2026-11-30. The linked source repository was unavailable through the GitHub connection. `upstream/` preserves the downloaded modules; `scripts/build.mjs` applies the IWA adaptations into `app/`.
+
+## Installed and tested
+
+Installed version **0.1.0** in stock **Google Chrome 158.0.8127.37 on macOS**, using `chrome://iwa-dev/` after the user enabled the IWA and IWA developer-mode flags and relaunched Chrome.
+
+Bundle: `build/siros-mini-wallet.swbn` (6,005,310 bytes).
+
+Origin: `isolated-app://x6dzmwbb2ywnoq65m25obtu34mxyuk56434hqy5h5yeimjrxgoxqaaic`
+
+Observed in the installed application's diagnostic page:
+
+- Secure context and cross-origin isolation: true.
+- Local storage read/write: pass (temporary probe removed).
+- Wallet engine WASM initialization: pass.
+- ZK prover WASM initialization: pass.
+- Longfellow circuit pin validation and decompression: pass.
+- Bundled jsQR module loading: pass.
+- Issuer metadata fetch: **failed**, consistent with the remote API's missing CORS response headers.
+- Wallet home, scan/paste dialog, and empty-wallet refusal of a verification request: pass.
+
+Camera capture, credential issuance, actual proof generation/submission, and passkey adoption have not been tested. No real credential was imported or biometric check performed.
+
+## Remaining server integration
+
+The original site proxies issuer/verifier calls through same-origin `/api/` endpoints. An installed bundle cannot run that server. This prototype explicitly targets the existing HTTPS mini-wallet backend. It currently omits `Access-Control-Allow-Origin`, so Chrome blocks responses to the IWA.
+
+The backend needs an explicit allowlist for the origin above, `Vary: Origin`, and appropriate OPTIONS handling for the methods and headers actually used. Apply it to `/api/issuer`, `/api/verifier`, `/api/mint`, and `/api/verify` as needed. Review authentication/session handling before enabling those endpoints; adding CORS is not authentication. No production server was modified.
+
+The upstream wallet also uses a demo trust plugin, automatically consents to presentations, and stores credentials in unencrypted localStorage. IWA packaging does not change those properties. Its Save action opens a separate wallet frontend; the upstream comments state credential migration is not implemented yet.
+
+## Build
+
+Use Node 24 or later and the pinned npm dependencies:
+
+```sh
+npm install
+npm run build
+```
+
+For the initial build, existing local copies of `wbn@0.0.10` and `wbn-sign@0.3.3` were reused. Subsequent npm installation generated `package-lock.json`; use Node 24 for signing builds.
+
+The Ed25519 signing key is generated once in ignored `private/iwa-key.pem` with mode 0600. Keep that key to preserve the app identity; do not publish it. Package identity, asset hashes, and bundle SHA-256 are recorded in `build/identity.json`.
+
+`python3 scripts/fetch-assets.py` refreshes the public upstream snapshot (network required). This deliberately changes the captured version, so review changes before rebuilding. jsQR is pinned to 1.4.0 and bundled rather than imported remotely. The build retains the downloaded attribution comments.
+
+Install the bundle through Chrome's IWA developer tool. Launch **SIROS Mini-wallet IWA**, then select **Check installation** to rerun the runtime checks. The camera starts only after selecting **Start camera** in the scan dialog.
+
+## Local proxy test (no remote backend changes)
+
+An additional **SIROS Mini-wallet Local Test** IWA is installed through Chrome's Dev Mode Proxy at `http://127.0.0.1:4318`. It has a separate origin/storage from the signed app:
+
+`isolated-app://o75zfqwrliawaqyypav6pcfmpdofww6aa5gwb3wcxfpuvzyi7dzqaaac`
+
+Start the server from this project:
+
+```sh
+npm run local
+```
+
+Keep it running while using the test IWA. Reload the IWA after restarting the server, because each process generates a new in-memory relay token. Stop with Ctrl-C in its terminal. No launch agent or login service is installed.
+
+Chrome's IWA development resource loader strips API headers and permits only GET/HEAD. Therefore the local adapter transports API method, headers and body over the explicitly supported development WebSocket connection, `ws://127.0.0.1:4318/relay`. The Node server performs the original HTTPS request against the fixed mini-wallet backend and returns the response to the wallet engine. The app's WASM performs the cryptography locally.
+
+The relay binds only to loopback, checks the exact test IWA Origin on WebSocket upgrades, requires the per-process token, restricts API routes and methods, bounds request size, validates TLS, and rejects upstream redirects. It does not log request/response bodies, authorization headers, or credentials. API payloads do pass through the local Node process in memory. It is a development transport, not a production solution for the signed bundle.
+
+Observed in stock Chrome: all installation checks **including issuer metadata connectivity** now pass through this relay. The relay restriction tests also pass:
+
+```sh
+node scripts/test-local-proxy.mjs
+```
+
+### Full-flow result — 2026-11-30
+
+**Passed in stock Chrome 158.0.8127.37 on this Mac**, in the installed Local Test IWA:
+
+1. **Scan QR → no QR at hand? mint a demo credential here** created a synthetic demo offer.
+2. Token, nonce, and credential endpoints returned HTTP 200; the wallet displayed the Nym authentication credential.
+3. Verification request creation and retrieval returned HTTP 200.
+4. The IWA generated and submitted its proof; the verifier response, status, and completion endpoints returned HTTP 200.
+5. The wallet displayed **VERIFIED — the zero-knowledge answer**, an **account recovery — the pseudonym** result, and **proof system: Longfellow**.
+6. Reloading the IWA preserved the credential card.
+
+No age predicate appeared in that result, so this run verifies the pseudonym proof, not an over-18 assertion. This used the upstream synthetic demo path, not a Realeyes face check. Camera capture, passkey adoption, repeated-presentation pseudonym stability, and the signed-bundle network flow remain untested.
+
+The full flow exposed an engine adapter incompatibility that initialization-only checks missed: wasm-bindgen called `new Function` to construct a fixed missing-host-callback rejection function. `scripts/build.mjs` now replaces that exact helper with equivalent static JavaScript, refusing any unfamiliar function body. The patched `app/engine2/engine_adapter_wasm.js` was used for the successful local run. Chrome's CSP remains enforced; no `unsafe-eval` permission was added. The existing installed signed 0.1.0 bundle predates this patch and was not updated during the local test.
+
+Regression check against the real WASM engine (constructs it and opens a WMP session with string compilation prohibited):
+
+```sh
+node --disallow-code-generation-from-strings scripts/test-engine-csp.mjs
+```
+
+For a new test IWA installation with a different generated origin, update the exact allowlist in `scripts/local-proxy.mjs` and the test script.
+
+### Real Realeyes face-check and over-18 proof — 2026-11-30
+
+**Passed end to end in the Local Test IWA.** The user completed the live Realeyes camera/consent flow on the hosted demo page. Its resulting credential offer was copied into the IWA's URI input (wrapped in `openid-credential-offer://?credential_offer_uri=...`). The IWA received the credential through the local relay.
+
+For this earlier test the local adapter used `LocalStorageWalletStorage("realeyes-face-check")`, separate from the earlier synthetic test's `realeyes-example` namespace. The face-check namespace was confirmed empty before import. The synthetic credential was preserved, not deleted. The UI identifies this mode as **Real face-check wallet**.
+
+The verifier's own **Pseudonym + over 18 (zero-knowledge)** preset was submitted to the IWA. The wallet generated and submitted the proof locally, and the verifier's completion page displayed:
+
+- **Credential verified**.
+- Issuer signature, holder binding, presentation, and issuer trust accepted.
+- **ageOver: true**.
+- A pseudonym, with the issuer identifier naming the Longfellow nym_auth circuit.
+
+The face-derived credential remained present after reloading the IWA. Neither the estimated age/date nor the pseudonym/offer tokens are copied into this report.
+
+**Cutoff limitation:** changing the age predicate's `le` to today's 18-year cutoff, `2008-11-30`, caused HTTP 400 during request creation. The unmodified server preset with `le: "2008-11-20"` succeeded. That cutoff is ten days stricter and still establishes over 18 on the test date. The error response did not explain why the updated date was refused; do not assume the server supports arbitrary cutoffs. No backend was changed.
+
+The proof establishes an age bound on the issuer's face-estimation-derived credential, not an independently verified legal date of birth. The face check ran on the hosted Realeyes integration; credential storage and proof generation ran in the local IWA, with API calls relayed by the Mac process. This does not establish that the Realeyes SDK itself runs inside a signed IWA. Passkey adoption remains unverified.
+
+### Embedded one-window prototype — local IWA 0.1.1
+
+The local IWA now includes **Face check**, **Verify age**, and an offer/request input in the wallet window. `scripts/embedded-flows.js` embeds the existing HTTPS demo and verifier using ordinary credentialless iframes. The hosted SDK keeps its own origin; its executable code is not installed into the IWA bundle. The wallet and prover remain in the IWA. This is a single-window experience with manual copy/paste between the embedded service and the wallet input, not an automatic offer handoff.
+
+The local manifest allows camera use only for self and the demo-web origin, and clipboard writing only for self and the two embedded origins. Frame loading is restricted to those HTTPS origins. Existing CSP string-compilation restrictions remain enabled; no Controlled Frame privileges or certificate exceptions were needed.
+
+The 0.1.1 manifest update was applied in Chrome's IWA developer tool. The user completed the real face check inside the embedded frame. Its offer was copied into the wallet and imported successfully. To ensure this run used the newly issued credential, the local adapter now uses `LocalStorageWalletStorage("realeyes-embedded-face-check")`; the wallet showed **no credential yet** before import. Earlier credentials remain intact in their separate namespaces.
+
+**Embedded full flow passed on 2026-11-30.** The embedded verifier's **Pseudonym + over 18 (zero-knowledge)** preset was copied into the same wallet input. The IWA generated and submitted the proof, and the verifier iframe reached `/vp/complete` with **Credential verified**, **ageOver: true**, and acceptance of issuer signature, holder binding, presentation, and issuer trust. The circuit identifier named Longfellow. Issuance and proof-response relay requests returned HTTP 200. The success page was left open inside the IWA. The preset cutoff limitation above still applies. No personal claim values, offer tokens, or pseudonyms are included in this report.
+
+Closing or reloading the wallet destroys the iframe's temporary browsing context. Keep it open while completing a face check and copying the generated offer. The existing face-derived wallet credential is preserved across the local manifest update.
