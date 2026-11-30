@@ -2,6 +2,8 @@
 
 Packaged from the public assets served by https://sirosid-realeyes-mini-wallet.fly.dev/ on 2026-11-30. The linked source repository was unavailable through the GitHub connection. `upstream/` preserves the downloaded modules; `scripts/build.mjs` applies the IWA adaptations into `app/`.
 
+**For the SIROS team:** start with the [handoff guide](docs/siros-handoff-guide.md) for installation, tested flows, and backend changes needed to remove the relay.
+
 ## Download and test
 
 Download the signed `.swbn` and SHA-256 checksum from [GitHub Releases](https://github.com/ve7jtb/sirosid-realeyes-demo/releases). Public version **[0.2.4](https://github.com/ve7jtb/sirosid-realeyes-demo/releases/tag/v0.2.4)** contains no relay pairing secret; each tester pairs it with their own local relay.
