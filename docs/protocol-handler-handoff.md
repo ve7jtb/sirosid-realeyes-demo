@@ -2,13 +2,13 @@
 
 ## Verified result
 
-On 2026-11-30, signed test build **0.2.4** installed in Chrome 158 on macOS successfully handled a `haip://` request from the separate SIROS verifier tab. Chrome displayed **Open SIROS Mini-wallet IWA?** and its first-use protocol-handler permission. The wallet recovered its existing face-check credential, displayed the received request confirmation, and submitted the proof. The separate verifier reached `/vp/complete` with **Credential verified**, **ageOver: true**, and acceptance of issuer signature, holder binding, presentation, and issuer trust.
+On 2026-11-30, signed bundle **0.2.4** installed in Chrome 158 on macOS successfully handled a `haip://` request from the separate SIROS verifier tab. Chrome displayed **Open SIROS Mini-wallet IWA?** and its first-use protocol-handler permission. The wallet recovered its existing face-check credential, displayed the received request confirmation, and submitted the proof. The separate verifier reached `/vp/complete` with **Credential verified**, **ageOver: true**, and acceptance of issuer signature, holder binding, presentation, and issuer trust.
 
 No camera or copy/paste of a presentation request was used. The wallet still uses the local relay. Because this test started a new app session, the relay pairing code was entered once; backend CORS migration would remove that separate pairing requirement. No request handles or pseudonyms are recorded here.
 
 ## Use the existing hosted verifier without backend changes
 
-1. Install the signed 0.2.4 test bundle built with `npm run build:signed-auto` (the public 0.2.3 bundle does not register these protocols).
+1. Install [signed release 0.2.4](https://github.com/ve7jtb/sirosid-realeyes-demo/releases/tag/v0.2.4), verify its SHA-256 checksum, and run/pair your local relay using the [README setup instructions](../README.md#download-and-test). Version 0.2.3 does not register these protocols. Building from a fresh checkout creates a different signing identity.
 2. Open `https://sirosid-realeyes-siros-verifier.fly.dev/` in a separate Chrome tab.
 3. Select **Pseudonym + over 18 (zero-knowledge)**.
 4. Change **Wallet URI scheme** to **haip**.
@@ -24,7 +24,7 @@ Chromium's IWA-specific custom-handler validation accepts nonempty ASCII-letter 
 
 References: [Chromium protocol-handler validation](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/third_party/blink/common/custom_handlers/protocol_handler_utils.cc), [Chrome protocol-handler manifest documentation](https://developer.chrome.com/docs/web-platform/best-practices/url-protocol-handler).
 
-The installed test manifest adds:
+The signed manifest adds:
 
 ```json
 {
